@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BodyMass - BMI Calculator</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-gold: #fbbf24;
+            --accent-green: #34d399;
+            --accent-red: #ef4444;
+            --border-color: #334155;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 1.4rem;
+            margin: 0;
+            color: var(--accent-gold);
+        }
+        .lang-select {
+            background-color: #090d16;
+            color: var(--accent-gold);
+            border: 1px solid var(--border-color);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            outline: none;
+        }
+        .box {
+            background-color: var(--card-bg);
+            padding: 18px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            display: block;
+            margin-bottom: 6px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: #090d16;
+            color: var(--text-color);
+            box-sizing: border-box;
+            font-size: 1rem;
+            outline: none;
+        }
+        .action-btn {
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #0f172a;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1rem;
+            box-shadow: 0 2px 10px rgba(251, 191, 36, 0.3);
+            transition: transform 0.1s ease;
+        }
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+        .result-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            display: none;
+        }
+        .bmi-score {
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: var(--accent-gold);
+        }
+        .bmi-status {
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .bmi-tip {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-header">
+        <h1 id="appTitle">BodyMass BMI</h1>
+        <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="ar">العربية</option>
+        </select>
+    </div>
+
+    <div class="box">
+        <label id="lblUnit">Unit System</label>
+        <select id="unitSystem" onchange="toggleUnits()">
+            <option value="metric">Metric (kg, cm)</option>
+            <option value="imperial">Imperial (lbs, inches)</option>
+        </select>
+
+        <label id="lblWeight">Weight</label>
+        <input type="number" id="weightInput" placeholder="e.g. 65" step="any" required>
+
+        <label id="lblHeight">Height</label>
+        <input type="number" id="heightInput" placeholder="e.g. 170" step="any" required>
+
+        <button class="action-btn" onclick="calculateBMI()" id="calcBtn">Calculate BMI</button>
+    </div>
+
+    <div id="resultCard" class="result-card">
+        <div style="font-size: 0.85rem; text-transform: uppercase; color: #94a3b8;" id="lblYourBmi">Your BMI Score</div>
+        <div class="bmi-score" id="bmiValue">0.0</div>
+        <div class="bmi-status" id="bmiStatus">-</div>
+        <div class="bmi-tip" id="bmiTip">-</div>
+    </div>
+</div>
+
+<script>
+    let currentLang = localStorage.getItem('bmi_lang') || 'en';
+    document.getElementById('langSelect').value = currentLang;
+
+    const translations = {
+        en: {
+            title: "BodyMass BMI",
+            lblUnit: "Unit System",
+            lblWeight: "Weight (kg)",
+            lblHeight: "Height (cm)",
+            calcBtn: "Calculate BMI",
+            lblYourBmi: "Your BMI Score",
+            underweight: "Underweight",
+            normal: "Normal Weight",
+            overweight: "Overweight",
+            obese: "Obese",
+            tipUnder: "Consider a nutrient-rich diet to build healthy weight.",
+            tipNormal: "Great job! Maintain your balanced lifestyle and activity.",
+            tipOver: "Incorporating regular exercise and mindful eating can help.",
+            tipObese: "Consulting a health professional for personalized guidance is recommended."
+        },
+        hi: {
+            title: "बॉडीमास बीएमआई",
+            lblUnit: "इकाई प्रणाली",
+            lblWeight: "वजन (kg)",
+            lblHeight: "लंबाई (cm)",
+            calcBtn: "बीएमआई गणना करें",
+            lblYourBmi: "आपका बीएमआई स्कोर",
+            underweight: "कम वजन",
+            normal: "सामान्य वजन",
+            overweight: "अधिक वजन",
+            obese: "मोोटापा",
+            tipUnder: "स्वस्थ वजन बढ़ाने के लिए पौष्टिक आहार लें।",
+            tipNormal: "बहुत बढ़िया! अपनी संतुलित जीवनशैली बनाए रखें।",
+            tipOver: "नियमित व्यायाम और खान-पान पर ध्यान देना मददगार हो सकता है।",
+            tipObese: "व्यक्तिगत मार्गदर्शन के लिए डॉक्टर से सलाह लेना बेहतर है।"
+        },
+        ar: {
+            title: "مؤشر كتلة الجسم",
+            lblUnit: "نظام الوحدات",
+            lblWeight: "الوزن (كجم)",
+            lblHeight: "الطول (سم)",
+            calcBtn: "احسب مؤشر كتلة الجسم",
+            lblYourBmi: "نتيجة مؤشر كتلة الجسم",
+            underweight: "وزن منخفض",
+            normal: "وزن مثالي",
+            overweight: "وزن زائد",
+            obese: "سمنة",
+            tipUnder: "تناول نظاماً غذائياً غنياً بالعناصر الغذائية لبناء وزن صحي.",
+            tipNormal: "رائع! حافظ على نمط حياتك المتوازن.",
+            tipOver: "ممارسة الرياضة بانتظام وتناول طعام صحي يمكن أن يساعد.",
+            tipObese: "يوصى باستشارة مختص رعاية صحية للحصول على إرشادات شخصية."
+        }
+    };
+
+    function changeLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('bmi_lang', lang);
+        applyTranslations();
+    }
+
+    function applyTranslations() {
+        let t = translations[currentLang] || translations['en'];
+        document.getElementById('appTitle').textContent = t.title;
+        document.getElementById('lblUnit').textContent = t.lblUnit;
+        document.getElementById('calcBtn').textContent = t.calcBtn;
+        document.getElementById('lblYourBmi').textContent = t.lblYourBmi;
+
+        let unit = document.getElementById('unitSystem').value;
+        if(unit === 'metric') {
+            document.getElementById('lblWeight').textContent = currentLang === 'hi' ? 'वजन (kg)' : (currentLang === 'ar' ? 'الوزن (كجم)' : 'Weight (kg)');
+            document.getElementById('lblHeight').textContent = currentLang === 'hi' ? 'लंबाई (cm)' : (currentLang === 'ar' ? 'الطول (سم)' : 'Height (cm)');
+        } else {
+            document.getElementById('lblWeight').textContent = currentLang === 'hi' ? 'वजन (lbs)' : (currentLang === 'ar' ? 'الوزن (رطل)' : 'Weight (lbs)');
+            document.getElementById('lblHeight').textContent = currentLang === 'hi' ? 'लंबाई (inches)' : (currentLang === 'ar' ? 'الطول (بوصة)' : 'Height (inches)');
+        }
+    }
+
+    function toggleUnits() {
+        let unit = document.getElementById('unitSystem').value;
+        let weightInput = document.getElementById('weightInput');
+        let heightInput = document.getElementById('heightInput');
+        
+        if(unit === 'metric') {
+            weightInput.placeholder = "e.g. 65";
+            heightInput.placeholder = "e.g. 170";
+        } else {
+            weightInput.placeholder = "e.g. 150";
+            heightInput.placeholder = "e.g. 65";
+        }
+        applyTranslations();
+    }
+
+    function calculateBMI() {
+        let weight = parseFloat(document.getElementById('weightInput').value);
+        let height = parseFloat(document.getElementById('heightInput').value);
+        let unit = document.getElementById('unitSystem').value;
+        let t = translations[currentLang] || translations['en'];
+
+        if (!weight || !height || weight <= 0 || height <= 0) {
+            alert(currentLang === 'hi' ? 'कृपया सही मान दर्ज करें' : (currentLang === 'ar' ? 'الرجاء إدخال قيم صحيحة' : 'Please enter valid numbers'));
+            return;
+        }
+
+        let bmi = 0;
+        if (unit === 'metric') {
+            // metric: weight (kg) / [height (m)]^2
+            let heightM = height / 100;
+            bmi = weight / (heightM * heightM);
+        } else {
+            // imperial: 703 * weight (lbs) / [height (in)]^2
+            bmi = (703 * weight) / (height * height);
+        }
+
+        bmi = Math.round(bmi * 10) / 10;
+
+        document.getElementById('bmiValue').textContent = bmi;
+        let status = '';
+        let color = '';
+        let tip = '';
+
+        if (bmi < 18.5) {
+            status = t.underweight;
+            color = '#38bdf8';
+            tip = t.tipUnder;
+        } else if (bmi >= 18.5 && bmi < 24.9) {
+            status = t.normal;
+            color = '#34d399';
+            tip = t.tipNormal;
+        } else if (bmi >= 25 && bmi < 29.9) {
+            status = t.overweight;
+            color = '#fbbf24';
+            tip = t.tipOver;
+        } else {
+            status = t.obese;
+            color = '#ef4444';
+            tip = t.tipObese;
+        }
+
+        let statusEl = document.getElementById('bmiStatus');
+        statusEl.textContent = status;
+        statusEl.style.color = color;
+        document.getElementById('bmiTip').textContent = tip;
+        document.getElementById('resultCard').style.display = 'block';
+    }
+
+    applyTranslations();
+</script>
+
+</body>
+</html>
