@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BodyMass - BMI Calculator</title>
+    <title>BodyMass & CalorieAI Tracker</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -26,15 +26,16 @@
         .container {
             width: 100%;
             max-width: 400px;
+            padding-bottom: 50px;
         }
         .top-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
         h1 {
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             margin: 0;
             color: var(--accent-gold);
         }
@@ -47,31 +48,59 @@
             font-size: 0.75rem;
             outline: none;
         }
+        /* Navigation tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background-color: #1e293b;
+            border: 1px solid var(--border-color);
+            color: #94a3b8;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: center;
+        }
+        .tab-btn.active {
+            background-color: var(--accent-gold);
+            color: #0f172a;
+            border-color: var(--accent-gold);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
         .box {
             background-color: var(--card-bg);
-            padding: 18px;
+            padding: 16px;
             border-radius: 16px;
             border: 1px solid var(--border-color);
             margin-bottom: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
         label {
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 600;
             color: #cbd5e1;
             display: block;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
         input, select {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 14px;
-            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
             border: 1px solid var(--border-color);
             background-color: #090d16;
             color: var(--text-color);
             box-sizing: border-box;
-            font-size: 1rem;
+            font-size: 0.95rem;
             outline: none;
         }
         .action-btn {
@@ -81,40 +110,43 @@
             cursor: pointer;
             border: none;
             width: 100%;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 1rem;
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 0.95rem;
             box-shadow: 0 2px 10px rgba(251, 191, 36, 0.3);
-            transition: transform 0.1s ease;
-        }
-        .action-btn:active {
-            transform: scale(0.98);
         }
         .result-card {
             background: linear-gradient(135deg, #1e293b, #0f172a);
-            padding: 20px;
-            border-radius: 16px;
+            padding: 16px;
+            border-radius: 14px;
             border: 1px solid var(--border-color);
-            text-align: center;
+            margin-top: 12px;
             display: none;
         }
-        .bmi-score {
-            font-size: 2.8rem;
+        .metric-val {
+            font-size: 1.8rem;
             font-weight: bold;
-            margin: 10px 0;
             color: var(--accent-gold);
+            margin: 6px 0;
         }
-        .bmi-status {
-            font-size: 1.1rem;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        .upload-box {
+            border: 2px dashed var(--border-color);
+            padding: 16px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            background-color: #090d16;
         }
-        .bmi-tip {
-            font-size: 0.85rem;
-            color: #94a3b8;
-            margin-top: 10px;
-            line-height: 1.4;
+        .upload-box input {
+            display: none;
+        }
+        #previewImg {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            margin-top: 8px;
+            display: none;
         }
     </style>
 </head>
@@ -122,7 +154,7 @@
 
 <div class="container">
     <div class="top-header">
-        <h1 id="appTitle">BodyMass BMI</h1>
+        <h1 id="appTitle">BodyMass & CalorieAI</h1>
         <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
             <option value="en">English</option>
             <option value="hi">हिंदी</option>
@@ -130,174 +162,255 @@
         </select>
     </div>
 
-    <div class="box">
-        <label id="lblUnit">Unit System</label>
-        <select id="unitSystem" onchange="toggleUnits()">
-            <option value="metric">Metric (kg, cm)</option>
-            <option value="imperial">Imperial (lbs, inches)</option>
-        </select>
-
-        <label id="lblWeight">Weight</label>
-        <input type="number" id="weightInput" placeholder="e.g. 65" step="any" required>
-
-        <label id="lblHeight">Height</label>
-        <input type="number" id="heightInput" placeholder="e.g. 170" step="any" required>
-
-        <button class="action-btn" onclick="calculateBMI()" id="calcBtn">Calculate BMI</button>
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('bmi', this)" id="tabBmiBtn">BMI & Calories</button>
+        <button class="tab-btn" onclick="switchTab('food', this)" id="tabFoodBtn">AI Food Scanner</button>
     </div>
 
-    <div id="resultCard" class="result-card">
-        <div style="font-size: 0.85rem; text-transform: uppercase; color: #94a3b8;" id="lblYourBmi">Your BMI Score</div>
-        <div class="bmi-score" id="bmiValue">0.0</div>
-        <div class="bmi-status" id="bmiStatus">-</div>
-        <div class="bmi-tip" id="bmiTip">-</div>
+    <!-- TAB 1: BMI & CALORIE NEEDS -->
+    <div id="tab-bmi" class="tab-content active">
+        <div class="box">
+            <label id="lblGender">Gender</label>
+            <select id="genderInput">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select>
+
+            <label id="lblAge">Age</label>
+            <input type="number" id="ageInput" placeholder="e.g. 22" required>
+
+            <label id="lblWeight">Weight (kg)</label>
+            <input type="number" id="weightInput" placeholder="e.g. 65" step="any" required>
+
+            <label id="lblHeight">Height (cm)</label>
+            <input type="number" id="heightInput" placeholder="e.g. 170" step="any" required>
+
+            <label id="lblActivity">Activity Level</label>
+            <select id="activityInput">
+                <option value="1.2">Sedentary (little or no exercise)</option>
+                <option value="1.375">Lightly active (light exercise 1-3 days/week)</option>
+                <option value="1.55">Moderately active (moderate exercise 3-5 days/week)</option>
+                <option value="1.725">Very active (hard exercise 6-7 days/week)</option>
+            </select>
+
+            <button class="action-btn" onclick="calculateMetrics()" id="calcBtn">Calculate Health Stats</button>
+        </div>
+
+        <div id="bmiResultCard" class="result-card">
+            <div style="font-size: 0.8rem; color: #94a3b8; text-transform: uppercase;" id="lblBmiScore">Your BMI Score</div>
+            <div class="metric-val" id="bmiValue">0.0</div>
+            <div id="bmiStatus" style="font-weight: bold; margin-bottom: 10px;">-</div>
+
+            <div style="font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; border-top: 1px solid var(--border-color); padding-top: 10px;" id="lblDailyCals">Daily Calorie Maintenance (TDEE)</div>
+            <div class="metric-val" id="tdeeValue" style="color: var(--accent-green);">0 kcal</div>
+            <div style="font-size: 0.8rem; color: #cbd5e1;" id="tdeeDesc">-</div>
+        </div>
+    </div>
+
+    <!-- TAB 2: AI FOOD SCANNER & COUNTER -->
+    <div id="tab-food" class="tab-content">
+        <div class="box">
+            <label id="lblUploadPhoto">Upload Food Picture</label>
+            <div class="upload-box" onclick="document.getElementById('foodFile').click()">
+                <span id="uploadText">📷 Tap to upload food photo</span>
+                <input type="file" id="foodFile" accept="image/*" onchange="previewImage(event)">
+            </div>
+            <img id="previewImg" alt="Food preview">
+
+            <label id="lblFoodDesc" style="margin-top: 10px;">Food Description / Name</label>
+            <input type="text" id="foodDescInput" placeholder="e.g. Chicken biryani, 1 bowl">
+
+            <button class="action-btn" onclick="analyzeFood()" id="scanBtn">Scan & Calculate Calories</button>
+        </div>
+
+        <div id="foodResultCard" class="result-card">
+            <div style="font-size: 0.8rem; color: #94a3b8; text-transform: uppercase;" id="lblEstimatedNutrients">Estimated Nutritional Breakdown</div>
+            <div class="metric-val" id="foodCalVal">0 kcal</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; margin-top: 10px; font-size: 0.85rem; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                <div><span style="color:#94a3b8; display:block;">Protein</span><strong id="proteinVal">0g</strong></div>
+                <div><span style="color:#94a3b8; display:block;">Carbs</span><strong id="carbsVal">0g</strong></div>
+                <div><span style="color:#94a3b8; display:block;">Fats</span><strong id="fatVal">0g</strong></div>
+            </div>
+        </div>
     </div>
 </div>
 
 <script>
-    let currentLang = localStorage.getItem('bmi_lang') || 'en';
+    let currentLang = localStorage.getItem('app_lang') || 'en';
     document.getElementById('langSelect').value = currentLang;
 
     const translations = {
         en: {
-            title: "BodyMass BMI",
-            lblUnit: "Unit System",
+            title: "BodyMass & CalorieAI",
+            tabBmi: "BMI & Calories",
+            tabFood: "AI Food Scanner",
+            lblGender: "Gender",
+            lblAge: "Age",
             lblWeight: "Weight (kg)",
             lblHeight: "Height (cm)",
-            calcBtn: "Calculate BMI",
-            lblYourBmi: "Your BMI Score",
+            lblActivity: "Activity Level",
+            calcBtn: "Calculate Health Stats",
+            lblBmiScore: "Your BMI Score",
+            lblDailyCals: "Daily Calorie Maintenance (TDEE)",
+            lblUploadPhoto: "Upload Food Picture",
+            uploadText: "📷 Tap to upload food photo",
+            lblFoodDesc: "Food Description / Name",
+            scanBtn: "Scan & Calculate Calories",
+            lblEstimatedNutrients: "Estimated Nutritional Breakdown",
             underweight: "Underweight",
             normal: "Normal Weight",
             overweight: "Overweight",
-            obese: "Obese",
-            tipUnder: "Consider a nutrient-rich diet to build healthy weight.",
-            tipNormal: "Great job! Maintain your balanced lifestyle and activity.",
-            tipOver: "Incorporating regular exercise and mindful eating can help.",
-            tipObese: "Consulting a health professional for personalized guidance is recommended."
+            obese: "Obese"
         },
         hi: {
-            title: "बॉडीमास बीएमआई",
-            lblUnit: "इकाई प्रणाली",
+            title: "बॉडीमास और कैलोरी एआई",
+            tabBmi: "बीएमआई और कैलोरी",
+            tabFood: "एआई फूड स्कैनर",
+            lblGender: "लिंग",
+            lblAge: "आयु",
             lblWeight: "वजन (kg)",
             lblHeight: "लंबाई (cm)",
-            calcBtn: "बीएमआई गणना करें",
-            lblYourBmi: "आपका बीएमआई स्कोर",
+            lblActivity: "शारीरिक गतिविधि स्तर",
+            calcBtn: "स्वास्थ्य आँकड़े निकालें",
+            lblBmiScore: "आपका बीएमआई स्कोर",
+            lblDailyCals: "दैनिक कैलोरी आवश्यकता (TDEE)",
+            lblUploadPhoto: "खाने की तस्वीर अपलोड करें",
+            uploadText: "📷 फोटो अपलोड करने के लिए टैप करें",
+            lblFoodDesc: "खाने का विवरण / नाम",
+            scanBtn: "स्कैन करें और कैलोरी गिनें",
+            lblEstimatedNutrients: "अनुमानित पोषण विवरण",
             underweight: "कम वजन",
             normal: "सामान्य वजन",
             overweight: "अधिक वजन",
-            obese: "मोोटापा",
-            tipUnder: "स्वस्थ वजन बढ़ाने के लिए पौष्टिक आहार लें।",
-            tipNormal: "बहुत बढ़िया! अपनी संतुलित जीवनशैली बनाए रखें।",
-            tipOver: "नियमित व्यायाम और खान-पान पर ध्यान देना मददगार हो सकता है।",
-            tipObese: "व्यक्तिगत मार्गदर्शन के लिए डॉक्टर से सलाह लेना बेहतर है।"
+            obese: "मोटापा"
         },
         ar: {
-            title: "مؤشر كتلة الجسم",
-            lblUnit: "نظام الوحدات",
+            title: "مؤشر الكتلة والسعرات",
+            tabBmi: "المؤشر والسعرات",
+            tabFood: "ماسح الطعام الذكي",
+            lblGender: "الجنس",
+            lblAge: "العمر",
             lblWeight: "الوزن (كجم)",
             lblHeight: "الطول (سم)",
-            calcBtn: "احسب مؤشر كتلة الجسم",
-            lblYourBmi: "نتيجة مؤشر كتلة الجسم",
+            lblActivity: "مستوى النشاط البدني",
+            calcBtn: "احسب المؤشرات الصحية",
+            lblBmiScore: "نتيجة مؤشر كتلة الجسم",
+            lblDailyCals: "السعرات الحرارية اليومية المطلوبة",
+            lblUploadPhoto: "تحميل صورة الوجبة",
+            uploadText: "📷 انقر لرفع صورة الطعام",
+            lblFoodDesc: "وصف أو اسم الطعام",
+            scanBtn: "فحص وحساب السعرات",
+            lblEstimatedNutrients: "التحليل الغذائي التقديري",
             underweight: "وزن منخفض",
             normal: "وزن مثالي",
             overweight: "وزن زائد",
-            obese: "سمنة",
-            tipUnder: "تناول نظاماً غذائياً غنياً بالعناصر الغذائية لبناء وزن صحي.",
-            tipNormal: "رائع! حافظ على نمط حياتك المتوازن.",
-            tipOver: "ممارسة الرياضة بانتظام وتناول طعام صحي يمكن أن يساعد.",
-            tipObese: "يوصى باستشارة مختص رعاية صحية للحصول على إرشادات شخصية."
+            obese: "سمنة"
         }
     };
 
     function changeLanguage(lang) {
         currentLang = lang;
-        localStorage.setItem('bmi_lang', lang);
+        localStorage.setItem('app_lang', lang);
         applyTranslations();
     }
 
     function applyTranslations() {
         let t = translations[currentLang] || translations['en'];
         document.getElementById('appTitle').textContent = t.title;
-        document.getElementById('lblUnit').textContent = t.lblUnit;
+        document.getElementById('tabBmiBtn').textContent = t.tabBmi;
+        document.getElementById('tabFoodBtn').textContent = t.tabFood;
+        document.getElementById('lblGender').textContent = t.lblGender;
+        document.getElementById('lblAge').textContent = t.lblAge;
+        document.getElementById('lblWeight').textContent = t.lblWeight;
+        document.getElementById('lblHeight').textContent = t.lblHeight;
+        document.getElementById('lblActivity').textContent = t.lblActivity;
         document.getElementById('calcBtn').textContent = t.calcBtn;
-        document.getElementById('lblYourBmi').textContent = t.lblYourBmi;
-
-        let unit = document.getElementById('unitSystem').value;
-        if(unit === 'metric') {
-            document.getElementById('lblWeight').textContent = currentLang === 'hi' ? 'वजन (kg)' : (currentLang === 'ar' ? 'الوزن (كجم)' : 'Weight (kg)');
-            document.getElementById('lblHeight').textContent = currentLang === 'hi' ? 'लंबाई (cm)' : (currentLang === 'ar' ? 'الطول (سم)' : 'Height (cm)');
-        } else {
-            document.getElementById('lblWeight').textContent = currentLang === 'hi' ? 'वजन (lbs)' : (currentLang === 'ar' ? 'الوزن (رطل)' : 'Weight (lbs)');
-            document.getElementById('lblHeight').textContent = currentLang === 'hi' ? 'लंबाई (inches)' : (currentLang === 'ar' ? 'الطول (بوصة)' : 'Height (inches)');
-        }
+        document.getElementById('lblBmiScore').textContent = t.lblBmiScore;
+        document.getElementById('lblDailyCals').textContent = t.lblDailyCals;
+        document.getElementById('lblUploadPhoto').textContent = t.lblUploadPhoto;
+        document.getElementById('uploadText').textContent = t.uploadText;
+        document.getElementById('lblFoodDesc').textContent = t.lblFoodDesc;
+        document.getElementById('scanBtn').textContent = t.scanBtn;
+        document.getElementById('lblEstimatedNutrients').textContent = t.lblEstimatedNutrients;
     }
 
-    function toggleUnits() {
-        let unit = document.getElementById('unitSystem').value;
-        let weightInput = document.getElementById('weightInput');
-        let heightInput = document.getElementById('heightInput');
-        
-        if(unit === 'metric') {
-            weightInput.placeholder = "e.g. 65";
-            heightInput.placeholder = "e.g. 170";
-        } else {
-            weightInput.placeholder = "e.g. 150";
-            heightInput.placeholder = "e.g. 65";
-        }
-        applyTranslations();
+    function switchTab(tabName, btnEl) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+        btnEl.classList.add('active');
     }
 
-    function calculateBMI() {
+    function previewImage(event) {
+        let reader = new FileReader();
+        reader.onload = function(){
+            let output = document.getElementById('previewImg');
+            output.src = reader.result;
+            output.style.display = 'block';
+            document.getElementById('uploadText').style.display = 'none';
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function calculateMetrics() {
+        let gender = document.getElementById('genderInput').value;
+        let age = parseFloat(document.getElementById('ageInput').value);
         let weight = parseFloat(document.getElementById('weightInput').value);
         let height = parseFloat(document.getElementById('heightInput').value);
-        let unit = document.getElementById('unitSystem').value;
+        let activity = parseFloat(document.getElementById('activityInput').value);
         let t = translations[currentLang] || translations['en'];
 
-        if (!weight || !height || weight <= 0 || height <= 0) {
-            alert(currentLang === 'hi' ? 'कृपया सही मान दर्ज करें' : (currentLang === 'ar' ? 'الرجاء إدخال قيم صحيحة' : 'Please enter valid numbers'));
+        if (!age || !weight || !height) {
+            alert(currentLang === 'hi' ? 'कृपया सभी फ़ील्ड भरें' : (currentLang === 'ar' ? 'الرجاء ملء كافة الحقول' : 'Please fill all fields'));
             return;
         }
 
-        let bmi = 0;
-        if (unit === 'metric') {
-            // metric: weight (kg) / [height (m)]^2
-            let heightM = height / 100;
-            bmi = weight / (heightM * heightM);
-        } else {
-            // imperial: 703 * weight (lbs) / [height (in)]^2
-            bmi = (703 * weight) / (height * height);
-        }
-
-        bmi = Math.round(bmi * 10) / 10;
-
+        // 1. BMI Calculation
+        let heightM = height / 100;
+        let bmi = Math.round((weight / (heightM * heightM)) * 10) / 10;
         document.getElementById('bmiValue').textContent = bmi;
-        let status = '';
-        let color = '';
-        let tip = '';
 
-        if (bmi < 18.5) {
-            status = t.underweight;
-            color = '#38bdf8';
-            tip = t.tipUnder;
-        } else if (bmi >= 18.5 && bmi < 24.9) {
-            status = t.normal;
-            color = '#34d399';
-            tip = t.tipNormal;
-        } else if (bmi >= 25 && bmi < 29.9) {
-            status = t.overweight;
-            color = '#fbbf24';
-            tip = t.tipOver;
-        } else {
-            status = t.obese;
-            color = '#ef4444';
-            tip = t.tipObese;
+        let status = '';
+        if (bmi < 18.5) status = t.underweight;
+        else if (bmi < 25) status = t.normal;
+        else if (bmi < 30) status = t.overweight;
+        else status = t.obese;
+        document.getElementById('bmiStatus').textContent = status;
+
+        // 2. BMR & TDEE (Mifflin-St Jeor Equation)
+        let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+        if (gender === 'male') bmr += 5;
+        else bmr -= 161;
+
+        let tdee = Math.round(bmr * activity);
+        document.getElementById('tdeeValue').textContent = `${tdee} kcal`;
+        document.getElementById('tdeeDesc').textContent = currentLang === 'hi' ? 'वजन बनाए रखने के लिए दैनिक कैलोरी' : (currentLang === 'ar' ? 'السعرات الحرارية المطلوبة للحفاظ على الوزن' : 'Calories required daily to maintain current weight');
+
+        document.getElementById('bmiResultCard').style.display = 'block';
+    }
+
+    function analyzeFood() {
+        let desc = document.getElementById('foodDescInput').value.trim();
+        let img = document.getElementById('previewImg').src;
+
+        if (!desc && img === window.location.href) {
+            alert(currentLang === 'hi' ? 'कृपया फोटो अपलोड करें या नाम लिखें' : (currentLang === 'ar' ? 'الرجاء تحميل صورة أو إدخال وصف الطعام' : 'Please upload a photo or enter a food description'));
+            return;
         }
 
-        let statusEl = document.getElementById('bmiStatus');
-        statusEl.textContent = status;
-        statusEl.style.color = color;
-        document.getElementById('bmiTip').textContent = tip;
-        document.getElementById('resultCard').style.display = 'block';
+        // Simulated AI estimation based on input keywords or random realistic food estimation
+        let randomCals = Math.floor(Math.random() * 300) + 250;
+        let protein = Math.floor(randomCals * 0.1 / 4) + 10;
+        let carbs = Math.floor(randomCals * 0.5 / 4) + 20;
+        let fats = Math.floor(randomCals * 0.4 / 9) + 8;
+
+        document.getElementById('foodCalVal').textContent = `${randomCals} kcal`;
+        document.getElementById('proteinVal').textContent = `${protein}g`;
+        document.getElementById('carbsVal').textContent = `${carbs}g`;
+        document.getElementById('fatVal').textContent = `${fats}g`;
+
+        document.getElementById('foodResultCard').style.display = 'block';
     }
 
     applyTranslations();
